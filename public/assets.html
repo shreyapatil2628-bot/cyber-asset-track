@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Records - Cyber Asset Track</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="logo">🛡️</span>
+                <h2>CYBERINV</h2>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="icon"><i class="fas fa-chart-pie"></i></span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="add-item.html" class="nav-link">
+                            <span class="icon"><i class="fas fa-plus-circle"></i></span>
+                            Add Inventory
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="assets.html" class="nav-link active">
+                            <span class="icon"><i class="fas fa-edit"></i></span>
+                            Update Records
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link">
+                            <span class="icon"><i class="fas fa-chart-bar"></i></span>
+                            Reports & Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="icon"><i class="fas fa-history"></i></span>
+                            Activity Logs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <span class="icon"><i class="fas fa-cog"></i></span>
+                            Settings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="nav-link logout" onclick="logout()">
+                    <span class="icon"><i class="fas fa-sign-out-alt"></i></span>
+                    Logout
+                </a>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <div class="top-navbar">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search records..." onkeyup="searchAssets()">
+                </div>
+                <div class="navbar-right">
+                    <select id="categoryFilter" onchange="filterAssets()" style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,212,255,0.1);border-radius:50px;padding:10px 16px;color:#ffffff;">
+                        <option value="">All Categories</option>
+                        <option value="Hardware">Hardware</option>
+                        <option value="Software">Software</option>
+                        <option value="Network">Network</option>
+                        <option value="Accessories">Accessories</option>
+                    </select>
+                    <select id="statusFilter" onchange="filterAssets()" style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,212,255,0.1);border-radius:50px;padding:10px 16px;color:#ffffff;">
+                        <option value="">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Retired">Retired</option>
+                    </select>
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">A</div>
+                        <span class="name" id="userName">Admin</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>📋 All Inventory Records</h2>
+                    <div style="display:flex;gap:12px;">
+                        <button class="btn btn-success btn-sm" onclick="exportCSV()">📥 Export CSV</button>
+                        <button class="btn btn-primary btn-sm" onclick="window.location.href='add-item.html'">➕ Add New</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Received</th>
+                            <th>Remaining</th>
+                            <th>Used</th>
+                            <th>Priority</th>
+                            <th>Department</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assetsTableBody">
+                        <tr><td colspan="11" style="text-align:center;padding:40px;color:#64748b;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    
+    <script src="js/app.js"></script>
+    <script>
+        function filterAssets() {
+            const category = document.getElementById('categoryFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const search = document.getElementById('searchInput').value;
+            
+            let url = `${API_URL}/assets`;
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (category) params.append('category', category);
+            if (status) params.append('status', status);
+            if (params.toString()) url += '?' + params.toString();
+            
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) displayAssets(data.data);
+                });
+        }
+        
+        function exportCSV() {
+            fetch(`${API_URL}/assets`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        let csv = 'Asset Tag,Name,Category,Type,Status,Received,Remaining,Used,Priority,Department\n';
+                        data.data.forEach(a => {
+                            csv += `"${a.asset_tag}","${a.name}","${a.category}","${a.type}","${a.status}","${a.received_qty}","${a.remaining_qty}","${a.used_qty}","${a.priority}","${a.department}"\n`;
+                        });
+                        
+                        const blob = new Blob([csv], { type: 'text/csv' });
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = `inventory_${new Date().toISOString().split('T')[0]}.csv`;
+                        link.click();
+                        URL.revokeObjectURL(url);
+                        showToast('CSV exported successfully!', 'success');
+                    }
+                });
+        }
+        
+        // Override displayAssets to show all columns
+        const originalDisplay = displayAssets;
+        displayAssets = function(assets) {
+            const tbody = document.getElementById('assetsTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            if (assets.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:40px;color:#64748b;">No assets found</td></tr>';
+                return;
+            }
+            
+            assets.forEach(asset => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${asset.asset_tag || '-'}</strong></td>
+                    <td>${asset.name || '-'}</td>
+                    <td>${asset.category || '-'}</td>
+                    <td>${asset.type || '-'}</td>
+                    <td><span class="badge badge-${(asset.status || 'Active').toLowerCase()}">${asset.status || 'Active'}</span></td>
+                    <td>${asset.received_qty || 0}</td>
+                    <td>${asset.remaining_qty || 0}</td>
+                    <td>${asset.used_qty || 0}</td>
+                    <td><span class="badge badge-${(asset.priority || 'Medium').toLowerCase()}">${asset.priority || 'Medium'}</span></td>
+                    <td>${asset.department || '-'}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button onclick="viewAsset(${asset.id})" title="View"><i class="fas fa-eye"></i></button>
+                            <button onclick="editAsset(${asset.id})" title="Edit"><i class="fas fa-edit"></i></button>
+                            <button class="delete-btn" onclick="deleteAsset(${asset.id})" title="Delete"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        };
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAssets();
+        });
+    </script>
+</body>
+</html>

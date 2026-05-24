@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Inventory - Cyber Asset Track</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="logo">🛡️</span>
+                <h2>CYBERINV</h2>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="icon"><i class="fas fa-chart-pie"></i></span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="add-item.html" class="nav-link active">
+                            <span class="icon"><i class="fas fa-plus-circle"></i></span>
+                            Add Inventory
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="assets.html" class="nav-link">
+                            <span class="icon"><i class="fas fa-edit"></i></span>
+                            Update Records
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link">
+                            <span class="icon"><i class="fas fa-chart-bar"></i></span>
+                            Reports & Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="icon"><i class="fas fa-history"></i></span>
+                            Activity Logs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <span class="icon"><i class="fas fa-cog"></i></span>
+                            Settings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="nav-link logout" onclick="logout()">
+                    <span class="icon"><i class="fas fa-sign-out-alt"></i></span>
+                    Logout
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <h1 style="font-size:24px;font-weight:700;color:#ffffff;">➕ Add Inventory</h1>
+                <div class="navbar-right">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge"></span>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">A</div>
+                        <div>
+                            <div class="user-name" id="userName">Admin</div>
+                            <div class="user-role" id="userRole">Admin User</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Add Inventory Form -->
+            <div class="table-container">
+                <form onsubmit="saveAsset(event)" id="assetForm">
+                    <input type="hidden" id="assetId">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Asset Tag / ID *</label>
+                            <input type="text" id="assetTag" placeholder="e.g., LAP-001" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Item Name *</label>
+                            <input type="text" id="assetName" placeholder="e.g., Dell Latitude 5540" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="description" rows="2" placeholder="Enter item description..."></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <select id="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Hardware">Hardware</option>
+                                <option value="Software">Software</option>
+                                <option value="Network">Network</option>
+                                <option value="Accessories">Accessories</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Product Type *</label>
+                            <select id="type" required>
+                                <option value="">Select Type</option>
+                                <option value="Laptop">Laptop</option>
+                                <option value="Desktop">Desktop</option>
+                                <option value="Mouse">Mouse</option>
+                                <option value="Keyboard">Keyboard</option>
+                                <option value="Monitor">Monitor</option>
+                                <option value="Printer">Printer</option>
+                                <option value="Server">Server</option>
+                                <option value="Router">Router</option>
+                                <option value="Software License">Software License</option>
+                                <option value="Accessories">Accessories</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Received Date</label>
+                            <input type="date" id="receivedDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="status">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="Retired">Retired</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity Received</label>
+                            <input type="number" id="receivedQty" value="1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity Used</label>
+                            <input type="number" id="usedQty" value="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Remaining Quantity</label>
+                            <input type="number" id="remainingQty" value="1" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select id="priority">
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Assigned Department</label>
+                            <input type="text" id="department" placeholder="e.g., IT, HR, Finance">
+                        </div>
+                    </div>
+                    
+                    <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-primary" style="width:auto;padding:12px 32px;">
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="resetForm()">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="exportPDF()">
+                            <i class="fas fa-file-pdf"></i> Download PDF
+                        </button>
+                        <button type="button" class="btn btn-danger" onclick="deleteCurrentAsset()">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+    
+    <script src="js/app.js"></script>
+    <script>
+        // Check if editing
+        const urlParams = new URLSearchParams(window.location.search);
+        const editId = urlParams.get('id');
+        
+        if (editId) {
+            loadAssetForEdit(editId);
+        }
+        
+        function loadAssetForEdit(id) {
+            fetch(`${API_URL}/assets/${id}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const asset = data.data;
+                        document.getElementById('assetId').value = asset.id;
+                        document.getElementById('assetTag').value = asset.asset_tag || '';
+                        document.getElementById('assetName').value = asset.name || '';
+                        document.getElementById('description').value = asset.description || '';
+                        document.getElementById('category').value = asset.category || '';
+                        document.getElementById('type').value = asset.type || '';
+                        document.getElementById('receivedDate').value = asset.received_date || '';
+                        document.getElementById('status').value = asset.status || 'Active';
+                        document.getElementById('receivedQty').value = asset.received_qty || 0;
+                        document.getElementById('usedQty').value = asset.used_qty || 0;
+                        document.getElementById('remainingQty').value = asset.remaining_qty || 0;
+                        document.getElementById('priority').value = asset.priority || 'Medium';
+                        document.getElementById('department').value = asset.department || '';
+                    }
+                });
+        }
+        
+        function saveAsset(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('assetId').value;
+            const asset = {
+                asset_tag: document.getElementById('assetTag').value,
+                name: document.getElementById('assetName').value,
+                description: document.getElementById('description').value,
+                category: document.getElementById('category').value,
+                type: document.getElementById('type').value,
+                received_date: document.getElementById('receivedDate').value,
+                status: document.getElementById('status').value,
+                received_qty: parseInt(document.getElementById('receivedQty').value) || 0,
+                used_qty: parseInt(document.getElementById('usedQty').value) || 0,
+                remaining_qty: parseInt(document.getElementById('remainingQty').value) || 0,
+                priority: document.getElementById('priority').value,
+                department: document.getElementById('department').value
+            };
+            
+            const url = id ? `${API_URL}/assets/${id}` : `${API_URL}/assets`;
+            const method = id ? 'PUT' : 'POST';
+            
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(asset)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(id ? 'Asset updated!' : 'Asset added!', 'success');
+                    if (!id) resetForm();
+                } else {
+                    showToast(data.message || 'Error saving asset', 'error');
+                }
+            })
+            .catch(err => {
+                showToast('Error saving asset', 'error');
+            });
+        }
+        
+        function resetForm() {
+            document.getElementById('assetForm').reset();
+            document.getElementById('assetId').value = '';
+        }
+        
+        function deleteCurrentAsset() {
+            const id = document.getElementById('assetId').value;
+            if (!id) {
+                showToast('No asset to delete', 'warning');
+                return;
+            }
+            if (confirm('Are you sure you want to delete this asset?')) {
+                fetch(`${API_URL}/assets/${id}`, { method: 'DELETE' })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            showToast('Asset deleted!', 'success');
+                            resetForm();
+                        }
+                    });
+            }
+        }
+        
+        function exportPDF() {
+            showToast('PDF export coming soon!', 'warning');
+        }
+    </script>
+</body>
+</html>
