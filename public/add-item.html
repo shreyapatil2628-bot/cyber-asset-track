@@ -9,11 +9,10 @@
 </head>
 <body>
     <div class="dashboard-layout">
-        <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
                 <span class="logo">🛡️</span>
-                <h2>CYBERINV</h2>
+                <h2>Cyber Asset Track</h2>
             </div>
             <nav>
                 <ul class="nav-menu">
@@ -38,13 +37,7 @@
                     <li class="nav-item">
                         <a href="reports.html" class="nav-link">
                             <span class="icon"><i class="fas fa-chart-bar"></i></span>
-                            Reports & Analytics
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <span class="icon"><i class="fas fa-history"></i></span>
-                            Activity Logs
+                            Reports &amp; Analytics
                         </a>
                     </li>
                     <li class="nav-item">
@@ -63,39 +56,23 @@
             </div>
         </aside>
         
-        <!-- Main Content -->
         <main class="main-content">
-            <!-- Top Navbar -->
             <div class="top-navbar">
-                <h1 style="font-size:24px;font-weight:700;color:#ffffff;">➕ Add Inventory</h1>
-                <div class="navbar-right">
-                    <div class="notification-bell">
-                        <i class="fas fa-bell"></i>
-                        <span class="badge"></span>
-                    </div>
-                    <div class="user-profile">
-                        <div class="user-avatar" id="userAvatar">A</div>
-                        <div>
-                            <div class="user-name" id="userName">Admin</div>
-                            <div class="user-role" id="userRole">Admin User</div>
-                        </div>
-                    </div>
-                </div>
+                <h1>➕ Add Inventory</h1>
             </div>
             
-            <!-- Add Inventory Form -->
             <div class="table-container">
                 <form onsubmit="saveAsset(event)" id="assetForm">
                     <input type="hidden" id="assetId">
                     
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Asset Tag / ID *</label>
-                            <input type="text" id="assetTag" placeholder="e.g., LAP-001" required>
+                            <label>Item Name *</label>
+                            <input type="text" id="assetName" placeholder="Enter item name" required>
                         </div>
                         <div class="form-group">
-                            <label>Item Name *</label>
-                            <input type="text" id="assetName" placeholder="e.g., Dell Latitude 5540" required>
+                            <label>Item ID / Asset Tag *</label>
+                            <input type="text" id="assetTag" placeholder="e.g., AST-001" required>
                         </div>
                     </div>
                     
@@ -151,36 +128,40 @@
                     
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Quantity Received</label>
+                            <label>Received Quantity</label>
                             <input type="number" id="receivedQty" value="1" min="0">
                         </div>
                         <div class="form-group">
-                            <label>Quantity Used</label>
-                            <input type="number" id="usedQty" value="0" min="0">
-                        </div>
-                        <div class="form-group">
-                            <label>Remaining Quantity</label>
-                            <input type="number" id="remainingQty" value="1" min="0">
+                            <label>Total Quantity</label>
+                            <input type="number" id="totalQty" value="1" min="0">
                         </div>
                     </div>
                     
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Priority</label>
-                            <select id="priority">
-                                <option value="Low">Low</option>
-                                <option value="Medium" selected>Medium</option>
-                                <option value="High">High</option>
-                            </select>
+                            <label>Used Quantity</label>
+                            <input type="number" id="usedQty" value="0" min="0">
                         </div>
                         <div class="form-group">
-                            <label>Assigned Department</label>
-                            <input type="text" id="department" placeholder="e.g., IT, HR, Finance">
+                            <label>Received</label>
+                            <select id="received">
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
                         </div>
                     </div>
                     
-                    <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;">
-                        <button type="submit" class="btn btn-primary" style="width:auto;padding:12px 32px;">
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    
+                    <div class="button-row">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save"></i> Save
                         </button>
                         <button type="button" class="btn btn-outline" onclick="resetForm()">
@@ -200,7 +181,6 @@
     
     <script src="js/app.js"></script>
     <script>
-        // Check if editing
         const urlParams = new URLSearchParams(window.location.search);
         const editId = urlParams.get('id');
         
@@ -215,18 +195,18 @@
                     if (data.success) {
                         const asset = data.data;
                         document.getElementById('assetId').value = asset.id;
-                        document.getElementById('assetTag').value = asset.asset_tag || '';
                         document.getElementById('assetName').value = asset.name || '';
+                        document.getElementById('assetTag').value = asset.asset_tag || '';
                         document.getElementById('description').value = asset.description || '';
                         document.getElementById('category').value = asset.category || '';
                         document.getElementById('type').value = asset.type || '';
                         document.getElementById('receivedDate').value = asset.received_date || '';
                         document.getElementById('status').value = asset.status || 'Active';
                         document.getElementById('receivedQty').value = asset.received_qty || 0;
+                        document.getElementById('totalQty').value = asset.total_qty || 0;
                         document.getElementById('usedQty').value = asset.used_qty || 0;
-                        document.getElementById('remainingQty').value = asset.remaining_qty || 0;
+                        document.getElementById('received').value = asset.received || 'Yes';
                         document.getElementById('priority').value = asset.priority || 'Medium';
-                        document.getElementById('department').value = asset.department || '';
                     }
                 });
         }
@@ -236,18 +216,18 @@
             
             const id = document.getElementById('assetId').value;
             const asset = {
-                asset_tag: document.getElementById('assetTag').value,
                 name: document.getElementById('assetName').value,
+                asset_tag: document.getElementById('assetTag').value,
                 description: document.getElementById('description').value,
                 category: document.getElementById('category').value,
                 type: document.getElementById('type').value,
                 received_date: document.getElementById('receivedDate').value,
                 status: document.getElementById('status').value,
                 received_qty: parseInt(document.getElementById('receivedQty').value) || 0,
+                total_qty: parseInt(document.getElementById('totalQty').value) || 0,
                 used_qty: parseInt(document.getElementById('usedQty').value) || 0,
-                remaining_qty: parseInt(document.getElementById('remainingQty').value) || 0,
-                priority: document.getElementById('priority').value,
-                department: document.getElementById('department').value
+                received: document.getElementById('received').value,
+                priority: document.getElementById('priority').value
             };
             
             const url = id ? `${API_URL}/assets/${id}` : `${API_URL}/assets`;
@@ -266,9 +246,6 @@
                 } else {
                     showToast(data.message || 'Error saving asset', 'error');
                 }
-            })
-            .catch(err => {
-                showToast('Error saving asset', 'error');
             });
         }
         

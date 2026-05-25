@@ -44,8 +44,9 @@ const assetSchema = new mongoose.Schema({
     location: { type: String },
     description: { type: String },
     received_qty: { type: Number, default: 0 },
-    remaining_qty: { type: Number, default: 0 },
+    total_qty: { type: Number, default: 0 },
     used_qty: { type: Number, default: 0 },
+    received: { type: String, default: 'Yes' },
     priority: { type: String, default: 'Medium' },
     purchase_date: { type: Date },
     cost: { type: Number },
@@ -116,7 +117,6 @@ app.get('/api/assets', async (req, res) => {
     try {
         let query = {};
 
-        // Search
         if (req.query.search) {
             query.$or = [
                 { name: { $regex: req.query.search, $options: 'i' } },
@@ -124,12 +124,10 @@ app.get('/api/assets', async (req, res) => {
             ];
         }
 
-        // Filter by category
         if (req.query.category) {
             query.category = req.query.category;
         }
 
-        // Filter by status
         if (req.query.status) {
             query.status = req.query.status;
         }
@@ -233,25 +231,28 @@ app.put('/api/assets/:id', async (req, res) => {
 
 app.delete('/api/assets/:id', async (req, res) => {
     try {
-        const asset = await Asset.findByIdAndDelete(req.params.id);
-
+        const id = req.params.id;
+        console.log('Deleting asset with ID:', id);
+        
+        const asset = await Asset.findByIdAndDelete(id);
+        
         if (!asset) {
             return res.status(404).json({
                 success: false,
                 message: 'Asset not found'
             });
         }
-
+        
         res.json({
             success: true,
             message: 'Asset deleted successfully!'
         });
-
+        
     } catch (error) {
         console.error('Error deleting asset:', error);
         res.status(500).json({
             success: false,
-            message: 'Error deleting asset'
+            message: 'Error deleting asset: ' + error.message
         });
     }
 });
